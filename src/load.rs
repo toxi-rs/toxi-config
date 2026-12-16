@@ -52,6 +52,7 @@ impl Config {
         config.inject_env_vars();
         config.apply_env_overrides()?;
         config.app.environment = env_val;
+        config.capture_env();
         Ok(config)
     }
 
@@ -91,6 +92,7 @@ impl Config {
         config.inject_env_vars();
         config.app.environment = env_name;
         config.apply_env_overrides()?;
+        config.capture_env();
         Ok(config)
     }
 }

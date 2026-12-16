@@ -78,6 +78,7 @@ mod load;
 mod namespace;
 mod overrides;
 mod sections;
+mod vars;
 
 #[cfg(test)]
 mod tests;

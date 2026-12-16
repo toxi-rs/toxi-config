@@ -187,3 +187,42 @@ fn test_flat_env_table_injection() {
         env::remove_var("FLAT_TEST_VAR");
     }
 }
+
+#[test]
+fn a_value_can_be_read_by_name_without_touching_std_env() {
+    let toml_str = r#"
+        [env]
+        LOG_LEVEL = "debug"
+    "#;
+    let config = config_from_toml_with_env(toml_str, &[("GITHUB_CLIENT_ID", "abc123")]).unwrap();
+
+    assert_eq!(config.var("GITHUB_CLIENT_ID").as_deref(), Some("abc123"));
+    assert_eq!(config.var("LOG_LEVEL").as_deref(), Some("debug"));
+    assert_eq!(config.var("NOTHING_SET"), None);
+}
+
+#[test]
+fn a_named_value_has_a_fallback_and_a_parsed_form() {
+    let config = config_from_toml_with_env("[server]\nport = 8080\n", &[("WORKERS", "8")]).unwrap();
+
+    assert_eq!(config.var_or("MISSING", "default"), "default");
+    assert_eq!(config.var_as::<u32>("WORKERS"), Some(8));
+    assert_eq!(config.var_as::<u32>("MISSING"), None);
+    assert!(config.is_set("WORKERS"));
+    assert!(!config.is_set("MISSING"));
+}
+
+#[test]
+fn a_dotted_name_reaches_the_typed_sections() {
+    let config = config_from_toml_with_env("[server]\nhost = \"0.0.0.0\"\n", &[]).unwrap();
+    assert_eq!(config.var("server.host").as_deref(), Some("0.0.0.0"));
+}
+
+#[test]
+fn the_environment_is_reported_without_a_string_compare() {
+    let mut config = Config::default();
+    config.app.environment = "production".into();
+    assert!(config.is_production());
+    assert!(!config.is_development());
+    assert_eq!(config.environment(), Environment::Production);
+}

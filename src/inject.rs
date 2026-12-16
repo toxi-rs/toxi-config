@@ -6,6 +6,11 @@ use std::env;
 use crate::Config;
 
 impl Config {
+    /// Record the environment this config resolved against.
+    pub(crate) fn capture_env(&mut self) {
+        self.captured = std::env::vars().collect();
+    }
+
     /// Inject `[env]` entries, known config sections, and namespaced tables into the
     /// process environment.
     ///

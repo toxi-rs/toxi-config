@@ -48,6 +48,7 @@ fn config_from_toml_with_env(
     config.apply_typed_env_overrides()?;
     config.inject_env_vars();
     config.apply_env_overrides()?;
+    config.capture_env();
     Ok(config)
 }
 

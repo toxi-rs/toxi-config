@@ -37,6 +37,14 @@ pub struct Config {
     /// becomes `GOOGLE_CLIENT_ID=abc`. Nested tables (`[google.oauth]`) flatten recursively.
     #[serde(flatten, default)]
     pub custom: HashMap<String, toml::Value>,
+    /// The process environment as it stood when this config was loaded.
+    ///
+    /// Not part of the file format - it is skipped on the way in and out - and
+    /// it is what [`var`](Config::var) reads, so a `Config` answers the same
+    /// way wherever it is passed and whatever happens to the environment
+    /// afterwards.
+    #[serde(skip)]
+    pub(crate) captured: HashMap<String, String>,
 }
 
 /// Application metadata configuration
