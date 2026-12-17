@@ -6,8 +6,8 @@ authors = ["Meshack Bahati Ouma <bahatikylemeshack@gmail.com>"]
 description = "Configuration management for the Toxi web framework"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/toxi-rs/toxi-config"
-homepage = "https://github.com/meshackbahati/toxi"
-documentation = "https://docs.rs/toxi-config"
+homepage = "https://rust-toxi.dev"
+documentation = "https://rust-toxi.dev/docs/toxi-config"
 keywords = ["config", "yaml", "toml", "web", "environment"]
 categories = ["config", "web-programming"]
 
