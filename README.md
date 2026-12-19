@@ -1,11 +1,11 @@
 # toxi-config
 
-Loads `toxi.toml`, `.env`, and OS environment variables into typed
-config sections.
+Reads `toxi.toml`, `.env` and the OS environment into one typed `Config`.
+Nothing else in Toxi reads configuration; everything goes through this.
 
 ```toml
 [dependencies]
-toxi-config = "3"
+toxi-config = "4"
 ```
 
 ```rust
@@ -14,3 +14,21 @@ use toxi_config::Config;
 let config = Config::load().unwrap_or_default();
 let port: u16 = config.get("server.port").unwrap_or(3000);
 ```
+
+Known sections are `[app]`, `[server]`, `[database]`, `[cache]`, `[queue]`
+and `[security]`, each a typed struct on `Config`. Anything else lands in
+`custom` and is reachable by dotted key.
+
+Highest priority wins, in this order: real environment variables, `.env`
+entries, the flat `[env]` table, the known sections, then custom namespaced
+tables. A namespaced table derives its variable names, so `url` under
+`[database]` is `DATABASE_URL` and `api_key` under `[my_service]` is
+`MY_SERVICE_API_KEY`. No variable name is forced on you; the two the crate
+reads for itself are `TOXI_ENV` and `TOXI_SKIP_DOTENV`.
+
+It does not watch files. Config is read once at load; call `Config::load`
+again if you want it re-read.
+
+[Docs](https://rust-toxi.dev/docs/toxi-config) ·
+[Repo](https://github.com/toxi-rs/toxi-config) ·
+[Changelog](https://github.com/toxi-rs/toxi-config/blob/main/CHANGELOG.md)
