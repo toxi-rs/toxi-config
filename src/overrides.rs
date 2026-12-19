@@ -149,7 +149,7 @@ impl Config {
     ///
     /// All user-configurable env vars are defined by the user in `toxi.toml`
     /// via the `[env]` table or namespaced tables. The framework reads them
-    /// through `config.get("key")` — not through hardcoded var names.
+    /// through `config.get("key")`: not through hardcoded var names.
     ///
     /// Framework-only env vars (`TOXI_ENV`, `TOXI_SKIP_DOTENV`) are handled
     /// in `Config::load()` and `Config::load_from()`.

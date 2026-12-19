@@ -35,7 +35,7 @@ fn config_from_toml_with_env(
     for &(k, _) in env_vars {
         env::remove_var(k);
     }
-    // Snapshot — captures any leaked env vars from previous tests
+    // Snapshot, captures any leaked env vars from previous tests
     let pre_set_keys: HashSet<String> = env::vars().map(|(k, _)| k).collect();
 
     for &(k, v) in env_vars {

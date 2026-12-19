@@ -4,7 +4,7 @@
 //! Loads `toxi.toml` with support for typed config sections, flat `[env]` tables,
 //! namespaced tables, nested overrides, and `.env` file loading.
 //!
-//! ## Environment Variable Naming — Fully Flexible
+//! ## Environment Variable Naming, Fully Flexible
 //!
 //! **No env var names are forced.** The framework adapts to whatever you configure.
 //! You choose the names; Toxi reads them.
@@ -18,7 +18,7 @@
 //!
 //! ### User-Configurable (set in `toxi.toml` or `.env`)
 //!
-//! These have sensible defaults — **none are required**:
+//! These have sensible defaults, **none are required**:
 //!
 //! | Env Var         | Config Key           | Default  |
 //! |-----------------|----------------------|----------|

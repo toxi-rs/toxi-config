@@ -298,7 +298,7 @@ fn test_multiple_custom_namespace_overrides() {
 }
 
 
-// Test 7: No env override — TOML value preserved
+// Test 7: No env override, TOML value preserved
 #[test]
 fn test_no_env_override_preserves_toml() {
     let toml = r#"[demo]
@@ -313,7 +313,7 @@ fn test_no_env_override_preserves_toml() {
 }
 
 
-// Test 8: Partial override — some properties overridden, others not
+// Test 8: Partial override, some properties overridden, others not
 #[test]
 fn test_partial_override() {
     let toml = r#"[demo]
@@ -359,7 +359,7 @@ fn test_os_env_vars_ignored() {
 }
 
 
-// Test 10: Ambiguous namespace detection — dotted vs flat collision
+// Test 10: Ambiguous namespace detection, dotted vs flat collision
 #[test]
 fn test_ambiguous_namespace_dotted_vs_flat() {
     let toml = r#"

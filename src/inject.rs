@@ -15,7 +15,7 @@ impl Config {
     /// process environment.
     ///
     /// Every TOML section becomes an uppercase env prefix: `[server] host = "x"` produces
-    /// `SERVER_HOST=x`. This means `toxi.toml` and `.env` are equivalent — a value can
+    /// `SERVER_HOST=x`. This means `toxi.toml` and `.env` are equivalent, a value can
     /// be defined in either place and both `config.get("section.key")` and
     /// `std::env::var("SECTION_KEY")` work.
     ///
@@ -40,7 +40,7 @@ impl Config {
 
         // Serialize self to TOML and inject every top-level table as namespaced env vars.
         // Because `custom` uses #[serde(flatten)], both known sections (server, app, …)
-        // and custom tables (google, platform, …) appear at the top level — so they all
+        // and custom tables (google, platform, …) appear at the top level, so they all
         // produce the same env-var pattern: e.g. `[server] host = "x"` → `SERVER_HOST=x`.
         if let Ok(toml::Value::Table(table)) = toml::Value::try_from(self) {
             for (key, value) in table {

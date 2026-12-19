@@ -20,19 +20,19 @@ pub(crate) struct NamespaceEntry {
 pub(crate) fn coerce_env_value(raw: &str) -> toml::Value {
     let trimmed = raw.trim();
 
-    // Stage 1 — Boolean (exact case-insensitive match only)
+    // Stage 1, Boolean (exact case-insensitive match only)
     match trimmed.to_lowercase().as_str() {
         "true" => return toml::Value::Boolean(true),
         "false" => return toml::Value::Boolean(false),
         _ => {}
     }
 
-    // Stage 2 — Integer (base-10 digits, optional leading minus)
+    // Stage 2, Integer (base-10 digits, optional leading minus)
     if let Ok(n) = trimmed.parse::<i64>() {
         return toml::Value::Integer(n);
     }
 
-    // Stage 3 — Float (must contain `.`, `e`, `E`, `inf`, or `nan`)
+    // Stage 3, Float (must contain `.`, `e`, `E`, `inf`, or `nan`)
     if trimmed.contains('.')
         || trimmed.contains('e')
         || trimmed.contains('E')
@@ -45,7 +45,7 @@ pub(crate) fn coerce_env_value(raw: &str) -> toml::Value {
         }
     }
 
-    // Stage 4 — String fallthrough (preserve original casing)
+    // Stage 4, String fallthrough (preserve original casing)
     toml::Value::String(raw.to_string())
 }
 

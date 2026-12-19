@@ -43,7 +43,7 @@ fn test_invalid_server_port_in_toml_returns_error() {
 fn test_config_defaults_work_without_env_vars() {
     let _guard = EnvGuard::acquire();
     let cfg = Config::load_from("non-existent.toml").unwrap();
-    // All defaults should work — no env vars forced
+    // All defaults should work, no env vars forced
     assert_eq!(cfg.server.host, "127.0.0.1");
     assert_eq!(cfg.server.port, 3000);
     assert_eq!(cfg.database.url, "");
@@ -114,7 +114,7 @@ fn test_coerce_string() {
 }
 
 
-// Test 15: String that looks numeric — coerced to typed Value
+// Test 15: String that looks numeric, coerced to typed Value
 // "2.0" contains '.' → Float(2.0). The type in custom is Float,
 // so reading as f64 works correctly. Reading as String would fail
 // because serde's String visitor does not accept visit_f64.
