@@ -198,8 +198,8 @@ impl Default for AppConfig {
         Self {
             name: default_app_name(),
             version: env!("CARGO_PKG_VERSION").to_string(),
-            environment: "development".to_string(),
-            debug: true,
+            environment: String::new(),
+            debug: false,
         }
     }
 }

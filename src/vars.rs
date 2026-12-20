@@ -69,7 +69,14 @@ impl Config {
     }
 
     /// Which environment this is running in.
+    ///
+    /// A config that says nothing is production, which is what `toxi-core`
+    /// answers for an unset `TOXI_ENV`. Development is something you ask
+    /// for, through the variable or `[app] environment` in `toxi.toml`.
     pub fn environment(&self) -> Environment {
+        if self.app.environment.trim().is_empty() {
+            return Environment::Production;
+        }
         Environment::from_str(&self.app.environment)
     }
 
@@ -78,7 +85,7 @@ impl Config {
         self.environment() == Environment::Production
     }
 
-    /// Whether this is development, which is also the default when nothing says.
+    /// Whether this is development, which `TOXI_ENV` or `toxi.toml` has to say.
     pub fn is_development(&self) -> bool {
         self.environment() == Environment::Development
     }

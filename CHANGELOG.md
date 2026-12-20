@@ -6,6 +6,14 @@ which remains the full documentation hub.
 
 ## 4.0.0 - 2026-12-18
 
+### Security
+
+- A configuration that said nothing was read as a development run, so `is_production` answered false on a deployment that set no variable and wrote no `[app] environment`. `toxi-core` had just been changed to read an unset `TOXI_ENV` as production, and these two halves of the same framework then disagreed about the one setting that decides how much an error tells a stranger. Nothing said is production here too; development is something you ask for, with `TOXI_ENV` or in `toxi.toml`.
+
+### Fixed
+
+- `Config::load` overwrote `[app] environment` from the file on every load, so a `toxi.toml` saying `environment = "production"` was discarded unless `TOXI_ENV` repeated it, and `is_production` stayed false. The variable still wins where one is set; the file is read where it is not.
+
 ### Changed
 
 - Dropped the `notify` dependency, which nothing used.

@@ -130,3 +130,36 @@ fn test_numeric_like_string_override() {
     let val: f64 = config.get("demo.version").unwrap();
     assert!((val - 2.0).abs() < 1e-10);
 }
+
+#[test]
+fn a_config_that_says_nothing_is_production() {
+    let config = Config::default();
+    assert!(
+        config.is_production(),
+        "an unconfigured deployment should give the least away, not the most"
+    );
+    assert!(!config.app.debug);
+}
+
+#[test]
+fn the_file_decides_the_environment_when_nothing_overrides_it() {
+    let dir = std::env::temp_dir().join(format!("toxi-cfg-env-{}", std::process::id()));
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join("env.toml");
+    std::fs::write(&path, "[app]\nenvironment = \"production\"\n").unwrap();
+
+    // Both of these are read by load_from, so neither may be left set.
+    std::env::remove_var("TOXI_ENV");
+    std::env::remove_var("ENVIRONMENT");
+    std::env::set_var("TOXI_SKIP_DOTENV", "1");
+
+    let config = Config::load_from(&path).unwrap();
+    assert_eq!(config.app.environment, "production");
+    assert!(config.is_production(), "the file said so");
+
+    std::fs::write(&path, "[app]\nenvironment = \"development\"\n").unwrap();
+    let config = Config::load_from(&path).unwrap();
+    assert!(config.is_development(), "the file said so");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

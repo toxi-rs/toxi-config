@@ -9,6 +9,17 @@ use std::path::Path;
 use crate::{Config, ConfigError};
 
 impl Config {
+    /// Settle which environment this is: the variable if one is set, the
+    /// file's own `[app] environment` if it says anything, and production
+    /// otherwise. The quiet case is the one that gives least away, which is
+    /// the same answer `toxi-core` gives when `TOXI_ENV` is unset.
+    fn resolve_environment(&mut self, from_env: Option<String>) {
+        if let Some(name) = from_env {
+            self.app.environment = name;
+        } else if self.app.environment.trim().is_empty() {
+            self.app.environment = crate::Environment::Production.as_str().to_string();
+        }
+    }
 
     /// Load configuration from `toxi.toml` in the current directory
     ///
@@ -36,7 +47,7 @@ impl Config {
 
         let env_val = env::var("TOXI_ENV")
             .or_else(|_| env::var("ENVIRONMENT"))
-            .unwrap_or_else(|_| "development".to_string());
+            .ok();
 
         let mut config = if Path::new("toxi.toml").exists() {
             let content = fs::read_to_string("toxi.toml")?;
@@ -51,7 +62,7 @@ impl Config {
 
         config.inject_env_vars();
         config.apply_env_overrides()?;
-        config.app.environment = env_val;
+        config.resolve_environment(env_val);
         config.capture_env();
         Ok(config)
     }
@@ -78,7 +89,7 @@ impl Config {
 
         let env_name = env::var("TOXI_ENV")
             .or_else(|_| env::var("ENVIRONMENT"))
-            .unwrap_or_else(|_| "development".to_string());
+            .ok();
 
         let mut config = if path.as_ref().exists() {
             let content = fs::read_to_string(path)?;
@@ -90,7 +101,7 @@ impl Config {
         config.collect_env_overrides(&pre_dotenv_keys)?;
         config.apply_typed_env_overrides()?;
         config.inject_env_vars();
-        config.app.environment = env_name;
+        config.resolve_environment(env_name);
         config.apply_env_overrides()?;
         config.capture_env();
         Ok(config)

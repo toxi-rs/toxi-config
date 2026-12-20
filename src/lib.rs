@@ -13,7 +13,7 @@
 //!
 //! | Env Var             | Purpose                    | Default      |
 //! |---------------------|----------------------------|--------------|
-//! | `TOXI_ENV`          | App environment            | `development`|
+//! | `TOXI_ENV`          | App environment            | `production` |
 //! | `TOXI_SKIP_DOTENV`  | Skip `.env` loading        | (unset)      |
 //!
 //! ### User-Configurable (set in `toxi.toml` or `.env`)
