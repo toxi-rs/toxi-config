@@ -13,6 +13,10 @@ use toxi_config::Config;
 
 let config = Config::load().unwrap_or_default();
 let port: u16 = config.get("server.port").unwrap_or(3000);
+
+// A plain name is an environment variable, whether it came from the host,
+// `.env` or the `[env]` table.
+let client_id = config.var("GITHUB_CLIENT_ID");
 ```
 
 Known sections are `[app]`, `[server]`, `[database]`, `[cache]`, `[queue]`

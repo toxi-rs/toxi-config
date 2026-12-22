@@ -91,13 +91,25 @@ impl Config {
             }
         }
 
-        let root = toml::Value::try_from(self).ok()?;
-        let mut cursor = &root;
-        for part in key.split('.') {
-            cursor = cursor.get(part)?;
+        if let Some(root) = toml::Value::try_from(self).ok() {
+            let mut cursor = Some(&root);
+            for part in key.split('.') {
+                cursor = cursor.and_then(|c| c.get(part));
+            }
+            if let Some(found) = cursor {
+                if let Ok(parsed) = T::deserialize(found.clone()) {
+                    return Some(parsed);
+                }
+            }
         }
 
-        T::deserialize(cursor.clone()).ok()
+        // A name the structure does not carry is an environment variable.
+        // Without this `get("GITHUB_CLIENT_ID")` is None on a host that
+        // exports it, and the caller reads that as unconfigured.
+        self.captured
+            .get(key)
+            .filter(|v| !v.is_empty())
+            .and_then(|raw| from_env_string::<T>(raw))
     }
 
 
@@ -131,5 +143,66 @@ impl Config {
     /// Convenience method: get a `bool` value or return a `ConfigError`
     pub fn get_bool(&self, key: &str) -> Result<bool, ConfigError> {
         self.get_required(key)
+    }
+}
+
+/// An environment variable is text. Try it as text first, then as whatever
+/// TOML makes of it, so `PORT=3000` reads as a number and a string that
+/// happens to look like one still reads as a string.
+fn from_env_string<T: for<'de> Deserialize<'de>>(raw: &str) -> Option<T> {
+    if let Ok(parsed) = T::deserialize(toml::Value::String(raw.to_string())) {
+        return Some(parsed);
+    }
+    let wrapped = format!("v = {raw}");
+    let value: toml::Value = toml::from_str(&wrapped).ok()?;
+    T::deserialize(value.get("v")?.clone()).ok()
+}
+
+#[cfg(test)]
+mod env_fallback {
+    use crate::Config;
+
+    /// A name with no dot is an environment variable, and a deployment
+    /// that sets one on the host expects to be able to read it back.
+    #[test]
+    fn a_plain_name_comes_back_from_the_environment() {
+        let mut config = Config::default();
+        config
+            .captured
+            .insert("GITHUB_CLIENT_ID".to_string(), "Iv1.abc".to_string());
+
+        assert_eq!(
+            config.get::<String>("GITHUB_CLIENT_ID"),
+            Some("Iv1.abc".to_string())
+        );
+        assert_eq!(config.var("GITHUB_CLIENT_ID"), config.get("GITHUB_CLIENT_ID"));
+    }
+
+    #[test]
+    fn a_number_in_the_environment_parses() {
+        let mut config = Config::default();
+        config
+            .captured
+            .insert("WORKER_COUNT".to_string(), "12".to_string());
+
+        assert_eq!(config.get::<u16>("WORKER_COUNT"), Some(12));
+        assert_eq!(config.get::<bool>("WORKER_COUNT"), None);
+    }
+
+    /// The structure still wins, so nothing that resolved before moves.
+    #[test]
+    fn the_config_structure_is_still_consulted_first() {
+        let mut config = Config::default();
+        config
+            .captured
+            .insert("server.port".to_string(), "9999".to_string());
+
+        assert_eq!(config.get::<u16>("server.port"), Some(3000));
+    }
+
+    #[test]
+    fn an_unset_name_is_still_none() {
+        let config = Config::default();
+        assert_eq!(config.get::<String>("NOTHING_SETS_THIS"), None);
     }
 }

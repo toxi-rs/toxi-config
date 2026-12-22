@@ -12,6 +12,9 @@ which remains the full documentation hub.
 
 ### Fixed
 
+- `Config::get` could not see an environment variable. It walked the custom tables and then the config structure, so a dotted path like `server.port` resolved and a plain name like `GITHUB_CLIENT_ID` did not, whatever the host exported. An application reading its OAuth credentials that way got `None` on a correctly configured deployment and reported itself unconfigured. A name the structure does not carry now falls back to the environment, parsed the way the caller asked for it: `get::<String>` gives the text, `get::<u16>("PORT")` gives the number. The structure is still consulted first, so nothing that resolved before moves.
+
+
 - `Config::load` overwrote `[app] environment` from the file on every load, so a `toxi.toml` saying `environment = "production"` was discarded unless `TOXI_ENV` repeated it, and `is_production` stayed false. The variable still wins where one is set; the file is read where it is not.
 
 ### Changed
