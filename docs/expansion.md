@@ -84,10 +84,9 @@ tags = ["$SERVICE_NAME", "static"]
 deep = "${SERVICE_NAME}-deep"
 ```
 
-Only strings. An integer or a boolean in the file is a number or a boolean,
-and there is nothing in it to expand. To take a port from the environment,
-either write it as a string and let the typed section parse it, or use
-`SERVER_PORT`, which the typed sections read directly.
+Only strings, because an integer or a boolean already in the file has
+nothing in it to expand. That does not stop a reference filling a typed
+setting, though: see below.
 
 Several references in one value all resolve:
 
@@ -95,6 +94,68 @@ Several references in one value all resolve:
 [database]
 url = "postgres://${DB_USER}@${DB_HOST}/main"
 ```
+
+## Typed settings
+
+A variable arrives as text, and `[server] port` is a `u16`. A reference
+standing alone is retyped so it lands where it belongs:
+
+```toml
+[server]
+port = "$PORT"
+workers = "${WEB_CONCURRENCY:-4}"
+
+[database]
+pool_size = "${DB_POOL:-20}"
+ssl = "${DB_SSL:-true}"
+```
+
+`PORT` is the first value most platforms hand an application, so a
+reference that could only fill a string would miss the case it exists for.
+
+How it works, because the edges matter. The document is expanded, and the
+path of every value that was **one reference and nothing else** is
+recorded. Then the document is read into `Config` as it stands. If that
+works, it is the answer and nothing is retyped. Only if it fails are the
+recorded values converted to whatever TOML makes of them, integer, float
+or boolean, and the read tried again. If the second read fails too, the
+error you get is the first one, because it describes the document you
+wrote.
+
+Two things fall out of that:
+
+**A reference with text around it stays text.** `url = "$HOST:$PORT"` is a
+string, which is what you want, and `prefix = "${N}x"` is a string too.
+Only `"$NAME"`, `"${NAME}"` and `"${NAME:-default}"` on their own are
+candidates.
+
+**A text value that is not a reference is left alone**, however numeric it
+looks. `account = "007"` is still the string `"007"`, because only the
+recorded reference paths are candidates.
+
+**A reference that does not resolve to a scalar is left as text.** Only an
+integer, a float or a boolean comes back; everything else stays the string
+it was, so `url = "$DATABASE_URL"` is never mangled.
+
+One edge to know about. Retyping is applied to every recorded reference at
+once, not to the one field that failed. So a document that needs retyping
+somewhere, and also has a reference standing alone in a setting that is
+meant to be text, fails if that reference resolves to something numeric:
+
+```toml
+[server]
+port = "$PORT"          # needs retyping
+
+[app]
+version = "$APP_VERSION"  # a String field
+```
+
+With `APP_VERSION=4` the second read turns it into the integer `4`,
+`[app] version` refuses it, and the load reports the first error, the one
+about `port`. `APP_VERSION=4.0.0` is fine, and so is the same file with no
+reference that needs retyping. Where it bites, give the text value
+something to hang on to: `version = "v$APP_VERSION"` is no longer a whole
+reference and stays text.
 
 ## Which environment it resolves against
 

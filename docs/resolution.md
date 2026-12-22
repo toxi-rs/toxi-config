@@ -19,7 +19,10 @@ for a project root, and a file that is not there is not an error: you get
    `$VAR` is resolved against the environment as it stands after step 2.
    An unset name with no default stops here. The result is deserialized
    into `Config`: the six known sections into their typed structs,
-   everything else into `custom`.
+   everything else into `custom`. A document that will not read as written
+   gets one more attempt, with the values that were a whole reference
+   retyped, so `port = "$PORT"` reaches `[server] port` as a number. See
+   [expansion.md](expansion.md).
 5. **Fold the environment into the custom tables.** Covered below.
 6. **Layer the environment over the typed sections.** Covered below.
 7. **Inject the whole config back into the process environment.** Covered
