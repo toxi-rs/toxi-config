@@ -110,8 +110,24 @@ impl Config {
 
 /// Parse a document, resolving any `$VAR` in it first. dotenv has already
 /// run by this point, so `.env` counts as set.
-fn parse_expanded(content: &str) -> Result<Config, ConfigError> {
+pub(crate) fn parse_expanded(content: &str) -> Result<Config, ConfigError> {
     let mut document: toml::Value = toml::from_str(content)?;
-    crate::expand::expand(&mut document, "")?;
-    document.try_into().map_err(ConfigError::TomlDe)
+    let mut whole = Vec::new();
+    crate::expand::expand_tracking(&mut document, "", &mut whole)?;
+
+    let strict = document.clone().try_into::<Config>();
+    if strict.is_ok() || whole.is_empty() {
+        return strict.map_err(ConfigError::TomlDe);
+    }
+
+    // A variable arrives as text, and `[server] port` is a u16. Retype the
+    // values that were a reference and nothing else, and only once the
+    // strict read has already failed, so a string that merely looks like a
+    // number is left as the string it is.
+    crate::expand::coerce(&mut document, "", &whole);
+    match document.try_into::<Config>() {
+        Ok(config) => Ok(config),
+        // The original error describes the document the author wrote.
+        Err(_) => strict.map_err(ConfigError::TomlDe),
+    }
 }

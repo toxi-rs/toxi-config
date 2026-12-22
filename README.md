@@ -36,6 +36,22 @@ client_id = "${GITHUB_CLIENT_ID}"
 callback = "${PUBLIC_URL:-http://localhost:3000}/auth/callback"
 ```
 
+A reference works on a typed setting as well as a text one, so the value a
+platform is most likely to hand you fits where it belongs:
+
+```toml
+[server]
+port = "$PORT"
+workers = "${WEB_CONCURRENCY:-4}"
+
+[database]
+pool_size = "${DB_POOL:-20}"
+```
+
+The retyping applies to a value that is one reference and nothing else. A
+reference with text around it stays text, and so does a value wanted as
+text that happens to look like a number.
+
 `${NAME:-default}` covers a developer who set nothing. A name with no value
 and no default stops the load and says which key wanted it, rather than
 leaving a half-built connection string to fail somewhere else. `$$` is a

@@ -94,13 +94,13 @@ const TYPED_ENV_NAMES: &[&str] = &[
     "SECURITY_CORS_HEADERS",
 ];
 
-struct EnvGuard {
+pub(crate) struct EnvGuard {
     _lock: MutexGuard<'static, ()>,
     restore_to: Vec<(String, String)>,
 }
 
 impl EnvGuard {
-    fn acquire() -> Self {
+    pub(crate) fn acquire() -> Self {
         // A test that panicked poisons the mutex; the environment is
         // restored on unwind either way, so take the lock regardless.
         let lock = SERIAL_TEST.lock().unwrap_or_else(|e| e.into_inner());
