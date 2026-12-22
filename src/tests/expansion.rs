@@ -169,3 +169,22 @@ fn a_reference_inside_other_text_stays_text() {
     let config = Config::load_from(&file.0).expect("load");
     assert_eq!(config.app.name, "node-2");
 }
+
+/// Retyping is per value. A numeric setting and a text setting that both
+/// hold a lone reference must each get the type their field wants, even
+/// when the text one happens to resolve to a number.
+#[test]
+fn one_value_needing_a_number_does_not_retype_the_others() {
+    let _guard = isolated();
+    env::set_var("TOXI_EXPAND_P", "8123");
+    env::set_var("TOXI_EXPAND_V", "4");
+
+    let file = Scratch::with(
+        "[server]\nport = \"$TOXI_EXPAND_P\"\n\n[app]\nversion = \"$TOXI_EXPAND_V\"\n",
+        "mixedtypes",
+    );
+
+    let config = Config::load_from(&file.0).expect("each field gets the type it wants");
+    assert_eq!(config.server.port, 8123);
+    assert_eq!(config.app.version, "4");
+}

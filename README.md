@@ -48,9 +48,10 @@ workers = "${WEB_CONCURRENCY:-4}"
 pool_size = "${DB_POOL:-20}"
 ```
 
-The retyping applies to a value that is one reference and nothing else. A
-reference with text around it stays text, and so does a value wanted as
-text that happens to look like a number.
+Those fields read a number or a boolean written as text, from a variable,
+a `.env` entry or the file, so a value that is meant to be text is never
+turned into a number behind your back. A blank value counts as absent and
+takes the default.
 
 `${NAME:-default}` covers a developer who set nothing. A name with no value
 and no default stops the load and says which key wanted it, rather than

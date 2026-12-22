@@ -17,7 +17,7 @@ fn set(name: &'static str, value: &str) -> Set {
 
 fn expand_str(raw: &str) -> Result<String, ConfigError> {
     let mut value = toml::Value::String(raw.to_string());
-    expand_tracking(&mut value, "test.key", &mut Vec::new())?;
+    expand(&mut value, "test.key")?;
     Ok(value.as_str().unwrap().to_string())
 }
 
@@ -101,7 +101,7 @@ fn it_reaches_nested_tables_and_arrays() {
         "#,
     )
     .unwrap();
-    expand_tracking(&mut doc, "", &mut Vec::new()).unwrap();
+    expand(&mut doc, "").unwrap();
 
     assert_eq!(doc["app"]["name"].as_str(), Some("live"));
     assert_eq!(doc["app"]["tags"][0].as_str(), Some("live"));
@@ -119,7 +119,7 @@ fn the_error_points_at_the_key_that_wanted_it() {
         "#,
     )
     .unwrap();
-    let message = expand_tracking(&mut doc, "", &mut Vec::new()).unwrap_err().to_string();
+    let message = expand(&mut doc, "").unwrap_err().to_string();
     assert!(message.contains("database.url"), "{message}");
 }
 

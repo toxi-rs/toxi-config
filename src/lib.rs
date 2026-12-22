@@ -65,6 +65,7 @@ mod access;
 mod environment;
 mod error;
 mod expand;
+mod scalar;
 mod inject;
 mod load;
 mod namespace;

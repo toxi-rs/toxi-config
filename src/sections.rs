@@ -64,6 +64,7 @@ pub struct AppConfig {
     #[serde(default)]
     pub environment: String,
     #[serde(default)]
+    #[serde(deserialize_with = "crate::scalar::flexible")]
     pub debug: bool,
 }
 
@@ -81,8 +82,10 @@ pub struct ServerConfig {
     #[serde(default = "default_host")]
     pub host: String,
     #[serde(default = "default_port")]
+    #[serde(deserialize_with = "crate::scalar::flexible")]
     pub port: u16,
     #[serde(default)]
+    #[serde(deserialize_with = "crate::scalar::flexible")]
     pub workers: usize,
 }
 
@@ -99,8 +102,10 @@ pub struct DatabaseConfig {
     #[serde(default)]
     pub url: String,
     #[serde(default = "default_pool_size")]
+    #[serde(deserialize_with = "crate::scalar::flexible")]
     pub pool_size: u32,
     #[serde(default)]
+    #[serde(deserialize_with = "crate::scalar::flexible")]
     pub ssl: bool,
 }
 
@@ -119,6 +124,7 @@ pub struct CacheConfig {
     #[serde(default)]
     pub redis_url: String,
     #[serde(default = "default_ttl")]
+    #[serde(deserialize_with = "crate::scalar::flexible")]
     pub default_ttl: u64,
 }
 
@@ -137,6 +143,7 @@ pub struct QueueConfig {
     #[serde(default)]
     pub redis_url: String,
     #[serde(default = "default_workers")]
+    #[serde(deserialize_with = "crate::scalar::flexible")]
     pub workers: usize,
 }
 
@@ -153,6 +160,7 @@ pub struct SecurityConfig {
     #[serde(default)]
     pub jwt_secret: String,
     #[serde(default = "default_jwt_expiry")]
+    #[serde(deserialize_with = "crate::scalar::flexible")]
     pub jwt_expiry: u64,
     #[serde(default)]
     pub cors_origins: Vec<String>,
@@ -161,6 +169,7 @@ pub struct SecurityConfig {
     #[serde(default)]
     pub cors_headers: Vec<String>,
     #[serde(default)]
+    #[serde(deserialize_with = "crate::scalar::flexible")]
     pub rate_limit: u32,
 }
 
