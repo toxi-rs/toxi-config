@@ -10,6 +10,10 @@ which remains the full documentation hub.
 
 - A configuration that said nothing was read as a development run, so `is_production` answered false on a deployment that set no variable and wrote no `[app] environment`. `toxi-core` had just been changed to read an unset `TOXI_ENV` as production, and these two halves of the same framework then disagreed about the one setting that decides how much an error tells a stranger. Nothing said is production here too; development is something you ask for, with `TOXI_ENV` or in `toxi.toml`.
 
+### Added
+
+- `$VAR` in `toxi.toml`. A value may name an environment variable rather than hold one, as `$NAME`, `${NAME}` or `${NAME:-default}`, and the name is resolved against the real environment and `.env` when the file is read. A platform that configures a deployment through a dashboard has nowhere to put a `.env` file, and a secret should not be committed, so the file now carries the shape of the configuration and the host carries the values. An unset name with no default stops the load naming both the variable and the key that wanted it, because a half-expanded connection string fails somewhere that says nothing about the cause. An exported but empty value counts as unset, so a dashboard that presents a blank box for every setting does not defeat the defaults. `$$` is a literal dollar and a dollar not followed by a name is left alone, so a password may contain one.
+
 ### Fixed
 
 - `Config::get` could not see an environment variable. It walked the custom tables and then the config structure, so a dotted path like `server.port` resolved and a plain name like `GITHUB_CLIENT_ID` did not, whatever the host exported. An application reading its OAuth credentials that way got `None` on a correctly configured deployment and reported itself unconfigured. A name the structure does not carry now falls back to the environment, parsed the way the caller asked for it: `get::<String>` gives the text, `get::<u16>("PORT")` gives the number. The structure is still consulted first, so nothing that resolved before moves.

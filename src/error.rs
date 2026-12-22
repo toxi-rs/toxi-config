@@ -20,6 +20,8 @@ pub enum ConfigError {
     InvalidEnvValue { name: String, value: String },
     #[error("missing configuration key: {0}")]
     MissingKey(String),
+    #[error("`{at}` wants ${var}, and nothing sets it. Export it, put it in .env, or give it a default with ${{{var}:-value}}.")]
+    UnsetVariable { var: String, at: String },
     #[error("invalid type for configuration key: {0}")]
     InvalidType(String),
     #[error("Ambiguous namespace prefix '{prefix}' matches multiple config paths: {candidates:?}. Rename one of the conflicting tables or properties in toxi.toml.")]

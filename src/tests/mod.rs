@@ -8,6 +8,7 @@ use crate::{Config, ConfigError, Environment};
 
 mod basics;
 mod namespaces;
+mod expansion;
 mod typed_env;
 
 /// Parse TOML and run the full load pipeline (collect_env_overrides,

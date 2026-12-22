@@ -51,7 +51,7 @@ impl Config {
 
         let mut config = if Path::new("toxi.toml").exists() {
             let content = fs::read_to_string("toxi.toml")?;
-            toml::from_str(&content)?
+            parse_expanded(&content)?
         } else {
             Config::default()
         };
@@ -93,7 +93,7 @@ impl Config {
 
         let mut config = if path.as_ref().exists() {
             let content = fs::read_to_string(path)?;
-            toml::from_str(&content)?
+            parse_expanded(&content)?
         } else {
             Config::default()
         };
@@ -106,4 +106,12 @@ impl Config {
         config.capture_env();
         Ok(config)
     }
+}
+
+/// Parse a document, resolving any `$VAR` in it first. dotenv has already
+/// run by this point, so `.env` counts as set.
+fn parse_expanded(content: &str) -> Result<Config, ConfigError> {
+    let mut document: toml::Value = toml::from_str(content)?;
+    crate::expand::expand(&mut document, "")?;
+    document.try_into().map_err(ConfigError::TomlDe)
 }

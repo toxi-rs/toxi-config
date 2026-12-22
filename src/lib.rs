@@ -73,6 +73,7 @@
 mod access;
 mod environment;
 mod error;
+mod expand;
 mod inject;
 mod load;
 mod namespace;
