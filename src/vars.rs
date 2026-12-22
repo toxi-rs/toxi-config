@@ -4,8 +4,10 @@
 //! code is concerned. Ask for a name and the answer comes from whichever of
 //! them has it, in that order of authority:
 //!
-//! ```rust,ignore
-//! let config = Config::load()?;
+//! ```rust
+//! use toxi_config::Config;
+//!
+//! let config = Config::load().unwrap_or_default();
 //!
 //! let token = config.var("GITHUB_CLIENT_ID");             // Option<String>
 //! let level = config.var_or("LOG_LEVEL", "info");         // String
@@ -14,6 +16,7 @@
 //! if config.is_set("SENTRY_DSN") {
 //!     // ...
 //! }
+//! # let _ = (token, level, port);
 //! ```
 
 use std::str::FromStr;
