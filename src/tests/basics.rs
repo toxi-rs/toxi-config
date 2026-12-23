@@ -143,6 +143,10 @@ fn a_config_that_says_nothing_is_production() {
 
 #[test]
 fn the_file_decides_the_environment_when_nothing_overrides_it() {
+    // This one edits the process environment too, so it has to queue up
+    // behind the others. Without the guard it pulled TOXI_ENV out from
+    // under whatever expansion test happened to be running.
+    let _guard = EnvGuard::acquire();
     let dir = std::env::temp_dir().join(format!("toxi-cfg-env-{}", std::process::id()));
     let _ = std::fs::create_dir_all(&dir);
     let path = dir.join("env.toml");
