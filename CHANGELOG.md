@@ -8,22 +8,21 @@ which remains the full documentation hub.
 
 ### Security
 
-- A configuration that said nothing was read as a development run, so `is_production` answered false on a deployment that set no variable and wrote no `[app] environment`. `toxi-core` had just been changed to read an unset `TOXI_ENV` as production, and these two halves of the same framework then disagreed about the one setting that decides how much an error tells a stranger. Nothing said is production here too; development is something you ask for, with `TOXI_ENV` or in `toxi.toml`.
+- With no `TOXI_ENV` and no `[app] environment`, the app now runs as production. Ask for development explicitly.
 
 ### Added
 
-- `$VAR` in `toxi.toml`. A value may name an environment variable rather than hold one, as `$NAME`, `${NAME}` or `${NAME:-default}`, and the name is resolved against the real environment and `.env` when the file is read. A platform that configures a deployment through a dashboard has nowhere to put a `.env` file, and a secret should not be committed, so the file now carries the shape of the configuration and the host carries the values. An unset name with no default stops the load naming both the variable and the key that wanted it, because a half-expanded connection string fails somewhere that says nothing about the cause. An exported but empty value counts as unset, so a dashboard that presents a blank box for every setting does not defeat the defaults. `$$` is a literal dollar and a dollar not followed by a name is left alone, so a password may contain one. A reference also fills a typed setting: `port = "$PORT"` reaches `[server] port`, and so do `workers`, `pool_size`, `ssl`, `default_ttl`, `debug`, `jwt_expiry` and `rate_limit`. `PORT` is the first value a platform hands an application, so a variable that could only fill a string would have missed the case it exists for. Each of those fields reads a number or a boolean written as text, whichever source it came from, so nothing has to work out which values in a document are numbers. A blank value is the same as absent and takes the default.
+- `$VAR`, `${VAR}` and `${VAR:-default}` references in `toxi.toml`, resolved against the environment and `.env`. An unset name with no default stops the load with an error naming the variable and the key. Empty values count as unset. `$$` is a literal dollar.
+- A standalone reference can fill a number or boolean setting, such as `port = "$PORT"`.
 
 ### Fixed
 
-- `Config::get` could not see an environment variable. It walked the custom tables and then the config structure, so a dotted path like `server.port` resolved and a plain name like `GITHUB_CLIENT_ID` did not, whatever the host exported. An application reading its OAuth credentials that way got `None` on a correctly configured deployment and reported itself unconfigured. A name the structure does not carry now falls back to the environment, parsed the way the caller asked for it: `get::<String>` gives the text, `get::<u16>("PORT")` gives the number. The structure is still consulted first, so nothing that resolved before moves.
-
-
-- `Config::load` overwrote `[app] environment` from the file on every load, so a `toxi.toml` saying `environment = "production"` was discarded unless `TOXI_ENV` repeated it, and `is_production` stayed false. The variable still wins where one is set; the file is read where it is not.
+- `Config::get` falls back to the environment for a plain name the config does not carry, parsed to the type you ask for.
+- `[app] environment` in `toxi.toml` is respected when `TOXI_ENV` is not set.
 
 ### Changed
 
-- Dropped the `notify` dependency, which nothing used.
+- Dropped the unused `notify` dependency.
 
 ## 3.2.0 - 2026-12-17
 
