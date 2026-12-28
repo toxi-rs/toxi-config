@@ -161,10 +161,10 @@ Config is read once. Call `Config::load` again to re-read it.
 
 ## More
 
-- [docs/resolution.md](docs/resolution.md): every built-in section and
+- [docs/resolution.md](https://github.com/toxi-rs/toxi-config/blob/main/docs/resolution.md): every built-in section and
   default, and the environment variables each one reads.
-- [docs/expansion.md](docs/expansion.md): `$VAR` references in detail.
-- [docs/reference.md](docs/reference.md): every accessor and every error.
+- [docs/expansion.md](https://github.com/toxi-rs/toxi-config/blob/main/docs/expansion.md): `$VAR` references in detail.
+- [docs/reference.md](https://github.com/toxi-rs/toxi-config/blob/main/docs/reference.md): every accessor and every error.
 
 [Docs](https://rust-toxi.dev/docs/toxi-config) ·
 [Repo](https://github.com/toxi-rs/toxi-config) ·
