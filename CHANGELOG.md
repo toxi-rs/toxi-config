@@ -22,7 +22,10 @@ which remains the full documentation hub.
 
 ### Changed
 
+- **Breaking:** a `toxi.toml` value that contains `$NAME` is now read as a reference. If you meant a literal dollar sign, write `$$`.
+- **Breaking:** with no environment set, the app runs as production (see Security). Set `TOXI_ENV=development` on development machines.
 - Dropped the unused `notify` dependency.
+- The minimum supported Rust version is now 1.89.
 
 ## 3.2.0 - 2026-12-17
 
