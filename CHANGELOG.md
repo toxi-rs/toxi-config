@@ -6,6 +6,8 @@ which remains the full documentation hub.
 
 ## 4.0.0 - 2026-12-18
 
+The same config API on the 4 series, with production as the starting environment.
+
 ### Security
 
 - With no `TOXI_ENV` and no `[app] environment`, the app now runs as production. Ask for development explicitly.
