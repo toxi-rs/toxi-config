@@ -1,9 +1,9 @@
 //! The loaded settings as environment variable names, so `toxi.toml` and
 //! `.env` are interchangeable: `[server] host` answers to `SERVER_HOST`.
 //!
-//! `load` sets only the `[env]` table in the process environment. Every
-//! other setting is kept in the `Config`, where `var` finds it, and goes
-//! into the process environment only when the app asks for it.
+//! `load` exports every setting into the process environment.
+//! `load_without_export` (or `TOXI_EXPORT_ENV=0`) sets only the `[env]`
+//! table and keeps the rest in the `Config`, where `var` finds it.
 
 use std::env;
 
@@ -16,10 +16,11 @@ fn is_set(key: &str) -> bool {
 impl Config {
     /// Record the environment this config resolved against, plus every
     /// setting under its variable name, then export what was asked for.
-    pub(crate) fn finish_env(&mut self) {
-        self.inject_env_table();
-        if env::var("TOXI_EXPORT_ENV").map(|v| matches!(v.trim(), "1" | "true" | "yes" | "on")).unwrap_or(false) {
+    pub(crate) fn finish_env(&mut self, export: bool) {
+        if export {
             self.inject_env_vars();
+        } else {
+            self.inject_env_table();
         }
         self.capture_env();
     }
@@ -40,15 +41,15 @@ impl Config {
     /// Write every setting into the process environment as `SECTION_KEY`,
     /// without overwriting a variable that is already set.
     ///
-    /// `load` does not do this by default, so a library you call never sees
-    /// settings it was not meant to. Call this when something reads
-    /// `std::env` for a value your `toxi.toml` holds, or set
-    /// `TOXI_EXPORT_ENV=1` to have `load` do it.
+    /// `load` already does this. It is for a config from
+    /// [`load_without_export`](Config::load_without_export) when something
+    /// later turns out to read `std::env` for a value your `toxi.toml`
+    /// holds.
     ///
     /// ```rust
     /// use toxi_config::Config;
     ///
-    /// let config = Config::load().unwrap_or_default();
+    /// let config = Config::load_without_export().unwrap_or_default();
     /// config.export_env();
     /// ```
     pub fn export_env(&self) {

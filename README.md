@@ -135,11 +135,15 @@ assert_eq!(key, "pk_test_123");
 assert_eq!(tolerance, 300);
 ```
 
-`config.var("STRIPE_PUBLISHABLE_KEY")` finds the same value by its
-variable name. `load` keeps these values in the `Config` and does not set
-them in the process environment. If a library reads `std::env` for one,
-call `config.export_env()` after loading (or set `TOXI_EXPORT_ENV=1`). The
-`[env]` table is always set in the process environment.
+After `load`, these values are also exported as environment variables
+(`STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_TOLERANCE`), so libraries that
+read `std::env` see them, and `config.var("STRIPE_PUBLISHABLE_KEY")` finds
+them too.
+
+To keep them out of the process environment, load with
+`Config::load_without_export()` (or set `TOXI_EXPORT_ENV=0`). Only the
+`[env]` table is set then; `config.var` and `config.get` still find
+everything. In 5.0 this becomes what `load` does.
 
 ## Production or development
 

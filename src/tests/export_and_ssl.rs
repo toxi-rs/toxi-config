@@ -17,7 +17,19 @@ fn write_toml(body: &str) -> std::path::PathBuf {
 }
 
 #[test]
-fn load_keeps_sections_out_of_the_process_environment() {
+fn load_still_exports_every_setting() {
+    let _guard = EnvGuard::acquire();
+    env::set_var("TOXI_SKIP_DOTENV", "1");
+    env::remove_var("TOXI_EXPORT_ENV");
+    env::remove_var("STRIPEW_KEY");
+    let path = write_toml("[stripew]\nkey = \"pk0\"\n");
+
+    let _ = Config::load_from(&path).unwrap();
+    assert_eq!(env::var("STRIPEW_KEY").unwrap(), "pk0");
+}
+
+#[test]
+fn load_without_export_keeps_sections_out_of_the_process_environment() {
     let _guard = EnvGuard::acquire();
     env::set_var("TOXI_SKIP_DOTENV", "1");
     env::remove_var("TOXI_EXPORT_ENV");
@@ -26,7 +38,7 @@ fn load_keeps_sections_out_of_the_process_environment() {
     }
     let path = write_toml("[stripex]\nkey = \"pk\"\n\n[env]\nFROM_ENV_TABLE = \"yes\"\n");
 
-    let config = Config::load_from(&path).unwrap();
+    let config = Config::load_from_without_export(&path).unwrap();
 
     assert!(env::var("SERVER_PORT").is_err());
     assert!(env::var("STRIPEX_KEY").is_err());
@@ -45,22 +57,23 @@ fn export_env_writes_every_setting() {
     env::remove_var("STRIPEY_KEY");
     let path = write_toml("[stripey]\nkey = \"pk2\"\n");
 
-    let config = Config::load_from(&path).unwrap();
+    let config = Config::load_from_without_export(&path).unwrap();
     assert!(env::var("STRIPEY_KEY").is_err());
     config.export_env();
     assert_eq!(env::var("STRIPEY_KEY").unwrap(), "pk2");
 }
 
 #[test]
-fn the_export_variable_brings_back_the_old_load() {
+fn export_env_0_turns_the_export_off() {
     let _guard = EnvGuard::acquire();
     env::set_var("TOXI_SKIP_DOTENV", "1");
-    env::set_var("TOXI_EXPORT_ENV", "1");
+    env::set_var("TOXI_EXPORT_ENV", "0");
     env::remove_var("STRIPEZ_KEY");
     let path = write_toml("[stripez]\nkey = \"pk3\"\n");
 
-    let _ = Config::load_from(&path).unwrap();
-    assert_eq!(env::var("STRIPEZ_KEY").unwrap(), "pk3");
+    let config = Config::load_from(&path).unwrap();
+    assert!(env::var("STRIPEZ_KEY").is_err());
+    assert_eq!(config.var("STRIPEZ_KEY").as_deref(), Some("pk3"));
 }
 
 #[test]

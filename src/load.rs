@@ -25,10 +25,13 @@ impl Config {
     ///
     /// Falls back to `Config::default()` if the file does not exist.
     /// Loads `.env` file first (unless `TOXI_SKIP_DOTENV` is set), then
-    /// layers the environment over the file. The `[env]` table is set in
-    /// the process environment; the other settings stay in the `Config`
-    /// unless you call [`export_env`](Config::export_env) or set
-    /// `TOXI_EXPORT_ENV=1`.
+    /// layers the environment over the file, then exports every setting
+    /// into the process environment as `SECTION_KEY`, without overwriting
+    /// a variable that is already set.
+    ///
+    /// To keep settings out of the process environment, use
+    /// [`load_without_export`](Config::load_without_export) or set
+    /// `TOXI_EXPORT_ENV=0`. Not exporting becomes the default in 5.0.
     ///
     /// ```rust
     /// use toxi_config::Config;
@@ -38,37 +41,8 @@ impl Config {
     /// println!("App: {}", config.app.name);
     /// ```
     pub fn load() -> Result<Self, ConfigError> {
-        // Snapshot OS env vars BEFORE loading .env (so we can distinguish
-        // host-level vars like PATH, HOME from user-override vars in .env)
-        let pre_dotenv_keys: HashSet<String> = env::vars()
-            .map(|(k, _)| k)
-            .collect();
-
-        if env::var("TOXI_SKIP_DOTENV").is_err() {
-            let _ = dotenv::dotenv();
-        }
-
-        let env_val = env::var("TOXI_ENV")
-            .or_else(|_| env::var("ENVIRONMENT"))
-            .ok();
-
-        let mut config = if Path::new("toxi.toml").exists() {
-            let content = fs::read_to_string("toxi.toml")?;
-            parse_expanded(&content)?
-        } else {
-            Config::default()
-        };
-
-        // NEW: Pull env overrides into custom namespaces
-        config.collect_env_overrides(&pre_dotenv_keys)?;
-        config.apply_typed_env_overrides()?;
-
-        config.apply_env_overrides()?;
-        config.resolve_environment(env_val);
-        config.finish_env();
-        Ok(config)
+        Self::load_impl(Path::new("toxi.toml"), export_by_default())
     }
-
 
     /// Load configuration from a custom file path
     ///
@@ -81,19 +55,42 @@ impl Config {
     ///     .map_err(|e| eprintln!("config error: {e}")).unwrap_or_default();
     /// ```
     pub fn load_from(path: impl AsRef<Path>) -> Result<Self, ConfigError> {
-        let pre_dotenv_keys: HashSet<String> = env::vars()
-            .map(|(k, _)| k)
-            .collect();
+        Self::load_impl(path.as_ref(), export_by_default())
+    }
+
+    /// Like [`load`](Config::load), but only the `[env]` table is set in the
+    /// process environment. Every other setting stays in the `Config`,
+    /// where [`var`](Config::var) and [`get`](Config::get) find it by the
+    /// same names. This is what `load` will do in 5.0.
+    ///
+    /// ```rust
+    /// use toxi_config::Config;
+    ///
+    /// let config = Config::load_without_export().unwrap_or_default();
+    /// # let _ = config;
+    /// ```
+    pub fn load_without_export() -> Result<Self, ConfigError> {
+        Self::load_impl(Path::new("toxi.toml"), false)
+    }
+
+    /// [`load_from`](Config::load_from) without exporting, as
+    /// [`load_without_export`](Config::load_without_export).
+    pub fn load_from_without_export(path: impl AsRef<Path>) -> Result<Self, ConfigError> {
+        Self::load_impl(path.as_ref(), false)
+    }
+
+    fn load_impl(path: &Path, export: bool) -> Result<Self, ConfigError> {
+        // Snapshot OS env vars BEFORE loading .env (so we can distinguish
+        // host-level vars like PATH, HOME from user-override vars in .env)
+        let pre_dotenv_keys: HashSet<String> = env::vars().map(|(k, _)| k).collect();
 
         if env::var("TOXI_SKIP_DOTENV").is_err() {
             let _ = dotenv::dotenv();
         }
 
-        let env_name = env::var("TOXI_ENV")
-            .or_else(|_| env::var("ENVIRONMENT"))
-            .ok();
+        let env_name = env::var("TOXI_ENV").or_else(|_| env::var("ENVIRONMENT")).ok();
 
-        let mut config = if path.as_ref().exists() {
+        let mut config = if path.exists() {
             let content = fs::read_to_string(path)?;
             parse_expanded(&content)?
         } else {
@@ -102,11 +99,18 @@ impl Config {
 
         config.collect_env_overrides(&pre_dotenv_keys)?;
         config.apply_typed_env_overrides()?;
-        config.resolve_environment(env_name);
         config.apply_env_overrides()?;
-        config.finish_env();
+        config.resolve_environment(env_name);
+        config.finish_env(export);
         Ok(config)
     }
+}
+
+/// `load` exports unless `TOXI_EXPORT_ENV` says not to.
+fn export_by_default() -> bool {
+    !env::var("TOXI_EXPORT_ENV")
+        .map(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "0" | "false" | "no" | "off"))
+        .unwrap_or(false)
 }
 
 /// Parse a document, resolving any `$VAR` in it first. dotenv has already

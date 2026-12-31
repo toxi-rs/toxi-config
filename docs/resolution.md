@@ -12,9 +12,9 @@ you get `Config::default()` with the environment applied.
    [expansion.md](expansion.md).
 3. Applies environment variables to the built-in sections and your own
    tables.
-4. Sets the `[env]` table in the process environment, without overwriting
-   anything already set. The other settings stay in the `Config`:
-   `config.var("SERVER_PORT")` finds them, `std::env::var` does not.
+4. Exports every setting back into the process environment, without
+   overwriting anything already set. With `load_without_export` or
+   `TOXI_EXPORT_ENV=0`, only the `[env]` table is set.
 5. Picks the environment: `TOXI_ENV`, then `ENVIRONMENT`, then
    `[app] environment`, then production.
 
@@ -135,19 +135,27 @@ Two tables with the same prefix, such as `[demo_service]` and
 
 ## Exporting settings to the environment
 
-Some libraries read `std::env` directly. To give them your settings, call
-`export_env` after loading:
+`load` and `load_from` write every setting into the process environment
+as `SECTION_KEY` (`[stripe] key` becomes `STRIPE_KEY`), without
+overwriting a variable that is already set, so libraries that read
+`std::env` see your file's values.
+
+To keep settings out of the process environment, load without exporting.
+Only the `[env]` table is set, and `config.var("STRIPE_KEY")` still finds
+everything:
 
 ```rust
 use toxi_config::Config;
 
-let config = Config::load().unwrap_or_default();
+let config = Config::load_without_export().unwrap_or_default();
+// later, if something does need them in std::env:
 config.export_env();
 ```
 
-Every setting is then set as `SECTION_KEY` (`[stripe] key` becomes
-`STRIPE_KEY`), without overwriting a variable that is already set. Setting
-`TOXI_EXPORT_ENV=1` makes `load` do this itself.
+`Config::load_from_without_export(path)` does the same for a file you
+name, and `TOXI_EXPORT_ENV=0` turns the export off for `load` and
+`load_from` without a code change. In 5.0, not exporting becomes the
+default.
 
 Lists are exported in TOML form (`["a", "b"]`), not comma separated.
 

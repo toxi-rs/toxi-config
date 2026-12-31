@@ -10,6 +10,8 @@ the config. `var` and friends read an environment variable by name.
 | `Config::load()` | reads `toxi.toml` from the current directory |
 | `Config::load_from(path)` | reads the file you name |
 | `Config::default()` | the defaults, nothing read |
+| `Config::load_without_export()` | like `load`, but sets only `[env]` in the process environment |
+| `Config::load_from_without_export(path)` | the same for a file you name |
 | `config.export_env()` | writes every setting into the process environment |
 
 A missing file is not an error. See [resolution.md](resolution.md).
