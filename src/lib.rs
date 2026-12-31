@@ -46,6 +46,7 @@ mod load;
 mod namespace;
 mod overrides;
 mod sections;
+mod ssl;
 mod vars;
 
 #[cfg(test)]
@@ -69,6 +70,7 @@ mod prose {
 
 pub use environment::Environment;
 pub use error::ConfigError;
+pub use ssl::SslMode;
 pub use sections::{
     AppConfig, CacheConfig, Config, DatabaseConfig, QueueConfig, SecurityConfig, ServerConfig,
 };

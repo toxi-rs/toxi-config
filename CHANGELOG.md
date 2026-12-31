@@ -4,6 +4,17 @@ Per-crate history extracted from the monolith changelog
 ([toxi-rs/toxi-config](https://github.com/toxi-rs/toxi-config/blob/main/CHANGELOG.md)),
 which remains the full documentation hub.
 
+## Unreleased
+
+### Added
+
+- `Config::export_env()` writes every setting into the process environment as `SECTION_KEY`. `TOXI_EXPORT_ENV=1` makes `load` do it.
+- `[database] ssl` (and `DATABASE_SSL`) takes an sslmode: `disable`, `prefer`, `require`, `verify-ca` or `verify-full`, as well as a bool. `Config::database_ssl_mode()` returns it as `SslMode`; `database.ssl` is `true` when the mode requires TLS.
+
+### Changed
+
+- `load` and `load_from` set only the `[env]` table in the process environment. The built-in sections and your own tables stay in the `Config`, where `var` and `get` find them by the same names. Call `export_env()` or set `TOXI_EXPORT_ENV=1` if something reads them with `std::env::var`.
+
 ## 4.0.0 - 2026-12-18
 
 The same config API on the 4 series, with production as the starting environment.

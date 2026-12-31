@@ -12,8 +12,9 @@ you get `Config::default()` with the environment applied.
    [expansion.md](expansion.md).
 3. Applies environment variables to the built-in sections and your own
    tables.
-4. Exports every setting back into the process environment, without
-   overwriting anything already set.
+4. Sets the `[env]` table in the process environment, without overwriting
+   anything already set. The other settings stay in the `Config`:
+   `config.var("SERVER_PORT")` finds them, `std::env::var` does not.
 5. Picks the environment: `TOXI_ENV`, then `ENVIRONMENT`, then
    `[app] environment`, then production.
 
@@ -33,7 +34,7 @@ it answers the same way wherever you pass it.
 | | `workers` | `usize` | the core count |
 | `[database]` | `url` | `String` | empty |
 | | `pool_size` | `u32` | `10` |
-| | `ssl` | `bool` | `false` |
+| | `ssl` | `bool`, or an sslmode string | `false` |
 | `[cache]` | `driver` | `String` | `"memory"` |
 | | `redis_url` | `String` | empty |
 | | `default_ttl` | `u64` | `3600` |
@@ -46,6 +47,21 @@ it answers the same way wherever you pass it.
 | | `cors_methods` | `Vec<String>` | empty |
 | | `cors_headers` | `Vec<String>` | empty |
 | | `rate_limit` | `u32` | `0` |
+
+`[database] ssl` takes `true`, `false` or a libpq sslmode: `disable`,
+`prefer`, `require`, `verify-ca` or `verify-full`. `database.ssl` is `true`
+when the mode requires TLS, and `database_ssl_mode()` gives the mode:
+
+```rust
+use toxi_config::{Config, SslMode};
+
+let config: Config = toml::from_str("[database]\nssl = true\n").unwrap();
+assert!(config.database.ssl);
+assert_eq!(config.database_ssl_mode(), SslMode::Require);
+assert_eq!(config.database_ssl_mode().as_str(), "require");
+```
+
+`DATABASE_SSL` takes the same values.
 
 Every field is optional, so `[server] port = 8080` alone keeps the
 defaults for the rest.
@@ -119,12 +135,21 @@ Two tables with the same prefix, such as `[demo_service]` and
 
 ## Exporting settings to the environment
 
-After loading, every setting is written to the process environment if that
-name is not already set: `[server] host` becomes `SERVER_HOST`, `[env]`
-entries keep their own names. A library that reads `std::env` directly then
-sees your file's values.
+Some libraries read `std::env` directly. To give them your settings, call
+`export_env` after loading:
+
+```rust
+use toxi_config::Config;
+
+let config = Config::load().unwrap_or_default();
+config.export_env();
+```
+
+Every setting is then set as `SECTION_KEY` (`[stripe] key` becomes
+`STRIPE_KEY`), without overwriting a variable that is already set. Setting
+`TOXI_EXPORT_ENV=1` makes `load` do this itself.
 
 Lists are exported in TOML form (`["a", "b"]`), not comma separated.
 
-This is a process wide change, so a second `Config::load` in the same
+Exporting is a process wide change, so a second `Config::load` in the same
 process sees what the first one exported.

@@ -45,6 +45,9 @@ pub struct Config {
     /// afterwards.
     #[serde(skip)]
     pub(crate) captured: HashMap<String, String>,
+    /// `[database] ssl` when it was written as an sslmode.
+    #[serde(skip)]
+    pub(crate) ssl_mode: Option<crate::SslMode>,
 }
 
 /// Application metadata configuration
@@ -104,8 +107,10 @@ pub struct DatabaseConfig {
     #[serde(default = "default_pool_size")]
     #[serde(deserialize_with = "crate::scalar::flexible")]
     pub pool_size: u32,
+    /// Whether the connection must use TLS. The file may also write an
+    /// sslmode here (`"verify-full"`); see [`Config::database_ssl_mode`].
     #[serde(default)]
-    #[serde(deserialize_with = "crate::scalar::flexible")]
+    #[serde(deserialize_with = "crate::ssl::flag")]
     pub ssl: bool,
 }
 

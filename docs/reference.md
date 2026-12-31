@@ -10,6 +10,7 @@ the config. `var` and friends read an environment variable by name.
 | `Config::load()` | reads `toxi.toml` from the current directory |
 | `Config::load_from(path)` | reads the file you name |
 | `Config::default()` | the defaults, nothing read |
+| `config.export_env()` | writes every setting into the process environment |
 
 A missing file is not an error. See [resolution.md](resolution.md).
 
@@ -82,7 +83,8 @@ assert_eq!(config.var_or("LOG_LEVEL", "info"), "info");
 ```
 
 `var(name)` returns `Option<String>`. It looks in the environment as it was
-at load time (including `.env` and exported settings), then the `[env]`
+at load time (including `.env`, with every setting under its
+`SECTION_KEY` name), then the `[env]`
 table, then a dotted path if the name has a dot, so `var("server.host")`
 works too. Empty values count as unset.
 

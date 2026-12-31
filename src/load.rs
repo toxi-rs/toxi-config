@@ -24,8 +24,11 @@ impl Config {
     /// Load configuration from `toxi.toml` in the current directory
     ///
     /// Falls back to `Config::default()` if the file does not exist.
-    /// Loads `.env` file first (unless `TOXI_SKIP_DOTENV` is set),
-    /// then injects config env vars, then applies known env overrides.
+    /// Loads `.env` file first (unless `TOXI_SKIP_DOTENV` is set), then
+    /// layers the environment over the file. The `[env]` table is set in
+    /// the process environment; the other settings stay in the `Config`
+    /// unless you call [`export_env`](Config::export_env) or set
+    /// `TOXI_EXPORT_ENV=1`.
     ///
     /// ```rust
     /// use toxi_config::Config;
@@ -60,10 +63,9 @@ impl Config {
         config.collect_env_overrides(&pre_dotenv_keys)?;
         config.apply_typed_env_overrides()?;
 
-        config.inject_env_vars();
         config.apply_env_overrides()?;
         config.resolve_environment(env_val);
-        config.capture_env();
+        config.finish_env();
         Ok(config)
     }
 
@@ -100,10 +102,9 @@ impl Config {
 
         config.collect_env_overrides(&pre_dotenv_keys)?;
         config.apply_typed_env_overrides()?;
-        config.inject_env_vars();
         config.resolve_environment(env_name);
         config.apply_env_overrides()?;
-        config.capture_env();
+        config.finish_env();
         Ok(config)
     }
 }
@@ -113,5 +114,7 @@ impl Config {
 pub(crate) fn parse_expanded(content: &str) -> Result<Config, ConfigError> {
     let mut document: toml::Value = toml::from_str(content)?;
     crate::expand::expand(&mut document, "")?;
-    document.try_into().map_err(ConfigError::TomlDe)
+    let mut config: Config = document.clone().try_into().map_err(ConfigError::TomlDe)?;
+    config.note_ssl_mode(&document);
+    Ok(config)
 }

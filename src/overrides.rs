@@ -98,8 +98,11 @@ impl Config {
         if let Some(v) = parsed::<u32>(&["DATABASE_POOL_SIZE"])? {
             self.database.pool_size = v;
         }
-        if let Some(v) = flag(&["DATABASE_SSL"])? {
-            self.database.ssl = v;
+        if let Some((name, value)) = text(&["DATABASE_SSL"]) {
+            let (on, mode) = crate::ssl::parse_setting(&value)
+                .map_err(|_| ConfigError::InvalidEnvValue { name, value })?;
+            self.database.ssl = on;
+            self.ssl_mode = mode;
         }
 
         if let Some((_, v)) = text(&["CACHE_DRIVER"]) {

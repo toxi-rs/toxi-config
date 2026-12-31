@@ -10,6 +10,7 @@ mod basics;
 mod namespaces;
 mod expansion;
 mod typed_env;
+mod export_and_ssl;
 
 /// Parse TOML and run the full load pipeline (collect_env_overrides,
 /// inject_env_vars, apply_env_overrides) with isolation.
